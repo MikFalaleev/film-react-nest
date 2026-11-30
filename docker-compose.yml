@@ -1,4 +1,37 @@
 services:
+  frontend:
+    build: ./frontend
+    image: ghcr.io/mikfalaleev/film-frontend:latest
+    volumes:
+      - frontend-dist:/site
+
+  backend:
+    build: ./backend
+    image: ghcr.io/mikfalaleev/film-backend:latest
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: "3000"
+      DATABASE_URL: "postgres://postgres:5432/prac"
+      LOG_FORMAT: json
+      DEBUG: ""
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nginx:
+    build: ./nginx
+    image: ghcr.io/mikfalaleev/film-nginx:latest
+    ports:
+      - "80:80"
+    volumes:
+      - frontend-dist:/usr/share/nginx/html:ro
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+      backend:
+        condition: service_started
+
   postgres:
     image: postgres:16
     container_name: postgres_container
@@ -16,5 +49,20 @@ services:
       timeout: 3s
       retries: 20
 
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL:?Set PGADMIN_DEFAULT_EMAIL}"
+      PGADMIN_DEFAULT_PASSWORD: "${PGADMIN_DEFAULT_PASSWORD:?Set PGADMIN_DEFAULT_PASSWORD}"
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   film-postgres-data:
+  frontend-dist:
+  pgadmin-data:
