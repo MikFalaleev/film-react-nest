@@ -1,7 +1,8 @@
 Film!
 Сервис бронирования билетов в кинотеатр.
 
-Открыть демо Film! · Проверить API
+Открыть демо Film! http://film-mik202.duckdns.org
+Проверить API https://film-mik202.duckdns.org/api/afisha/films
 
 Фронтенд: React и Vite.
 Бэкенд: NestJS, TypeORM и PostgreSQL.
