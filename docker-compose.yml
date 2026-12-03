@@ -1,25 +1,28 @@
 services:
   frontend:
+    restart: "no"
     build: ./frontend
     image: ghcr.io/mikfalaleev/film-frontend:latest
     volumes:
       - frontend-dist:/site
 
   backend:
+    restart: unless-stopped
     build: ./backend
     image: ghcr.io/mikfalaleev/film-backend:latest
     env_file:
       - ./backend/.env
     environment:
-      PORT: "3000"
-      DATABASE_URL: "postgres://postgres:5432/prac"
-      LOG_FORMAT: json
-      DEBUG: ""
+      PORT: "${BACKEND_PORT:?Set BACKEND_PORT}"
+      DATABASE_URL: "${BACKEND_DATABASE_URL:?Set BACKEND_DATABASE_URL}"
+      LOG_FORMAT: "${BACKEND_LOG_FORMAT:-json}"
+      DEBUG: "${BACKEND_DEBUG:-}"
     depends_on:
-      postgres:
+      database:
         condition: service_healthy
 
   nginx:
+    restart: unless-stopped
     build: ./nginx
     image: ghcr.io/mikfalaleev/film-nginx:latest
     ports:
@@ -32,24 +35,30 @@ services:
       backend:
         condition: service_started
 
-  postgres:
+  database:
+    restart: unless-stopped
     image: postgres:16
     container_name: postgres_container
+    networks:
+      default:
+        aliases:
+          - postgres
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB:?Set POSTGRES_DB}"
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
       - film-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 3s
       timeout: 3s
       retries: 20
 
   pgadmin:
+    restart: unless-stopped
     image: dpage/pgadmin4:9.19
     environment:
       PGADMIN_DEFAULT_EMAIL: "${PGADMIN_DEFAULT_EMAIL:?Set PGADMIN_DEFAULT_EMAIL}"
@@ -59,7 +68,7 @@ services:
     volumes:
       - pgadmin-data:/var/lib/pgadmin
     depends_on:
-      postgres:
+      database:
         condition: service_healthy
 
 volumes:

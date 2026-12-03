@@ -1,7 +1,7 @@
 Film!
 Сервис бронирования билетов в кинотеатр.
 
-Открыть демо Film! http://film-mik202.duckdns.org
+[Открыть приложение Film!](https://film-mik202.duckdns.org)
 Проверить API https://film-mik202.duckdns.org/api/afisha/films
 
 Фронтенд: React и Vite.
