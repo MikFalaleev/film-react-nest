@@ -31,7 +31,7 @@ VITE_API_URL=http://127.0.0.1:3101/api/afisha
 VITE_CDN_URL=http://127.0.0.1:3101/content/afisha
 База данных
 Запустите PostgreSQL:
-docker compose up -d --wait postgres
+docker compose up -d --wait database
 При первом запуске создайте пользователя, базу и таблицы:
 docker exec -i postgres_container psql -v ON_ERROR_STOP=1 -U postgres -d postgres < backend/test/prac.init.sql
 Загрузите тестовые данные:
